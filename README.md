@@ -1,24 +1,24 @@
 # Robotics Claude Code Skill Pack
 
-Reusable Claude AI skills cho robotics, ROS, computer vision, và edge AI repositories. Xây dựng theo [Anthropic Agent Skills standard](https://docs.anthropic.com), adapted từ Codex skill pack, với caveman mode mặc định always-on.
+Reusable Claude AI skills for robotics, ROS, computer vision, and edge AI repositories. Built on the [Anthropic Agent Skills standard](https://docs.anthropic.com), adapted from the Codex skill pack, with caveman mode always-on by default.
 
-## So sánh với Codex version
+## Comparison with Codex version
 
 | | Codex | Claude Code (this pack) |
 |---|---|---|
 | Global instructions | `AGENTS.md` | `CLAUDE.md` |
 | Install target | `.agents/skills/` | `.agents/skills/` |
 | Description format | Basic | Trigger conditions (PDF guideline) |
-| Examples section | Không có | Có (Ví dụ minh hoạ) |
-| Troubleshooting | Không có | Có (Khắc phục sự cố) |
-| Caveman always-on | Trong AGENTS.md | Trong CLAUDE.md |
+| Examples section | No | Yes |
+| Troubleshooting section | No | Yes |
+| Caveman always-on | In AGENTS.md | In CLAUDE.md |
 | Caveman commands | Text-based | `/caveman [mode]` slash commands |
 
-## Cấu trúc
+## Structure
 
 ```
 agent_skills_claude_code/
-├── CLAUDE.template.md          # Copy thành CLAUDE.md — caveman always on
+├── CLAUDE.template.md          # Copied as CLAUDE.md — caveman always on
 ├── install.sh
 ├── README.md
 ├── skills/
@@ -38,25 +38,25 @@ cd /path/to/target-repo
 /path/to/agent_skills_claude_code/install.sh
 ```
 
-Installer sẽ:
-- Copy `skills/` vào `.agents/skills/`
-- Copy `CLAUDE.template.md` thành `CLAUDE.md` (caveman always on, full mode)
-- Copy `templates/PROJECT_CONTEXT.template.md` thành `PROJECT_CONTEXT.md`
+The installer will:
+- Copy `skills/` into `.agents/skills/`
+- Copy `CLAUDE.template.md` as `CLAUDE.md` (caveman always on, full mode)
+- Copy `templates/PROJECT_CONTEXT.template.md` as `PROJECT_CONTEXT.md`
 
 ## Caveman Mode (Always On)
 
-`CLAUDE.md` được tạo từ `CLAUDE.template.md` đã bao gồm caveman rules ở Cấp 1 — nạp vào system prompt mỗi session, không cần trigger thủ công.
+`CLAUDE.md` is generated from `CLAUDE.template.md` which embeds caveman rules at the top level — loaded into the system prompt every session, no manual trigger needed.
 
 **Default:** `full` (~60% token savings)
 
 **Override:**
 ```
-/caveman lite     # nhẹ hơn (~30%)
-/caveman ultra    # mạnh hơn (~75%)
-normal mode       # tắt
+/caveman lite     # lighter (~30%)
+/caveman ultra    # stronger (~75%)
+normal mode       # off
 ```
 
-Auto-revert về normal cho: security warnings, irreversible actions, multi-step sequences phức tạp.
+Auto-reverts to normal for: security warnings, irreversible actions, complex multi-step sequences.
 
 ## Skill List (21 skills)
 
@@ -64,40 +64,50 @@ Auto-revert về normal cho: security warnings, irreversible actions, multi-step
 
 | Skill | Trigger phrases |
 |---|---|
-| `project-onboarding` | "onboard repo mới", "tìm hiểu project", "PROJECT_CONTEXT.md chưa có" |
-| `read-source-code` | "giải thích code này", "trace logic node X", "tìm bug" |
-| `patch-preview-before-edit` | "xem trước thay đổi", "preview diff", code nhạy cảm |
-| `ros-package-analysis` | "phân tích package", "kiểm tra dependencies" |
-| `ros-topic-debugging` | "topic không có data", "QoS incompatible", "rate thấp" |
+| `project-onboarding` | "onboard new repo", "explore project", "PROJECT_CONTEXT.md missing" |
+| `read-source-code` | "explain this code", "trace logic of node X", "find bug" |
+| `patch-preview-before-edit` | "preview changes", "show diff before editing", sensitive files |
+| `ros-package-analysis` | "analyze package", "check dependencies" |
+| `ros-topic-debugging` | "topic has no data", "QoS incompatible", "low rate" |
 | `tf-frame-debugging` | "missing transform", "extrapolation error", "TF broken" |
-| `rosbag-analysis` | "phân tích bag", "debug từ recording", "xem topic rate" |
+| `rosbag-analysis` | "analyze bag", "debug from recording", "check topic rate" |
 | `cv-pipeline-analysis` | "debug perception node", "image encoding", "CV pipeline" |
-| `edge-ai-deployment` | "deploy model lên edge", "TensorRT deployment" |
-| `model-conversion-debugging` | "ONNX export thất bại", "accuracy giảm sau conversion" |
-| `robotics-code-review` | "review code", "check PR", "kiểm tra launch file" |
-| `real-time-performance-profiling` | "frame rate thấp", "callback backlog", "CPU quá tải" |
-| `repo-context-maintainer` | "cập nhật context", "refresh project map" |
-| `technical-document-reader` | "đọc tài liệu này", "extract specs từ PDF" |
+| `edge-ai-deployment` | "deploy model to edge", "TensorRT deployment" |
+| `model-conversion-debugging` | "ONNX export failed", "accuracy drop after conversion" |
+| `robotics-code-review` | "review code", "check PR", "inspect launch file" |
+| `real-time-performance-profiling` | "low frame rate", "callback backlog", "CPU overloaded" |
+| `repo-context-maintainer` | "update context", "refresh project map" |
+| `technical-document-reader` | "read this document", "extract specs from PDF" |
 
 ### Caveman — Token Compression (7 skills)
 
-| Skill | Trigger | Mô tả |
+| Skill | Trigger | Description |
 |---|---|---|
-| `caveman` | `/caveman [mode]` | Always on. Đổi mức nén hoặc tắt |
+| `caveman` | `/caveman [mode]` | Always on. Change compression level or turn off |
 | `caveman-commit` | `/caveman-commit` | Terse conventional commits <50 chars |
-| `caveman-review` | `/caveman-review` | Code review nén `L<line>: problem. fix.` |
-| `caveman-stats` | `/caveman-stats` | Ước tính token savings session này |
-| `caveman-compress` | `/caveman-compress <file>` | Nén markdown memory files ~46% |
-| `cavecrew` | "dùng cavecrew" | 3 subagents với output nén ~60% |
-| `caveman-help` | `/caveman-help` | Bảng tham chiếu tất cả modes và lệnh |
+| `caveman-review` | `/caveman-review` | Compressed code review `L<line>: problem. fix.` |
+| `caveman-stats` | `/caveman-stats` | Estimated token savings this session |
+| `caveman-compress` | `/caveman-compress <file>` | Compress markdown memory files ~46% |
+| `cavecrew` | "use cavecrew" | 3-subagent delegation with ~60% compressed output |
+| `caveman-help` | `/caveman-help` | Quick reference card for all modes and commands |
 
 ## Context Files
 
+The installer automatically copies `PROJECT_CONTEXT.md` because it is required — every skill reads this file first. The other three are **optional**: only copy them when the project actually uses those systems.
+
+| File | When to use |
+|---|---|
+| `ROS_TOPIC_MAP.md` | Project has many ROS topics that need to be documented |
+| `TF_FRAME_MAP.md` | Project uses a TF/TF2 frame tree |
+| `MODEL_DEPLOYMENT_CONTEXT.md` | Project deploys AI models to edge/device |
+
+`CLAUDE.md` reads these files only *if they exist* — skipping them has no downside other than less context available when debugging TF, topics, or model issues.
+
 ```sh
-# Tạo thêm sau install:
+# Copy only the files your project needs:
 cp templates/ROS_TOPIC_MAP.template.md ROS_TOPIC_MAP.md
 cp templates/TF_FRAME_MAP.template.md TF_FRAME_MAP.md
 cp templates/MODEL_DEPLOYMENT_CONTEXT.template.md MODEL_DEPLOYMENT_CONTEXT.md
 ```
 
-Sau đó: *"Dùng project-onboarding skill để inspect repo và cập nhật PROJECT_CONTEXT.md"*
+Then: *"Use the project-onboarding skill to inspect this repo and populate PROJECT_CONTEXT.md"*
