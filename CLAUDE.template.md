@@ -39,6 +39,17 @@ This repository may contain robotics, ROS, ROS 2, computer vision, edge AI, embe
 - Accepted confirmation words include `confirm`, `apply`, `ok`, `yes`, `dong y`, `đồng ý`, `tiep tuc`, `tiếp tục`, and `sửa đi`.
 - After applying approved changes, summarize files changed, what changed, validation checks run, and checks not run.
 
+## Build & Run Handoff Workflow
+
+- Never execute build, compile, install, launch, train, flash, or long-running commands automatically — foreground or background (`run_in_background`, `&`, `nohup`, `tmux`, `screen`).
+- This covers `colcon build`, `catkin_make`, `cmake --build`, `make`, `ninja`, `cargo build`, `pip install`, `npm install`, `docker build`, `docker run`, `roslaunch`, `ros2 launch`, `ros2 run`, `rosbag play/record`, `trtexec`, training scripts, firmware flashing, and any command that needs sudo, GPU, hardware, or more than ~10 seconds.
+- Instead, print the exact command for the user to run in their own terminal: working directory, environment prerequisites, the copy-pasteable command, expected success signal, and what to report back. Then stop and wait.
+- Read-only inspection commands (`ls`, `cat`, `grep`, `git status`, `git diff`, `ros2 pkg list`, `nvidia-smi`) may still be run directly.
+- Suggest `2>&1 | tee /tmp/<name>.log` so the result can be read back from the log file instead of pasted.
+- Do not continue writing code that assumes a build passed. Wait for the actual result.
+- If the user explicitly asks Claude to run a build command, that override is allowed — run it in the foreground, never backgrounded.
+- Full details in the `manual-build-handoff` skill.
+
 ## Output Style — Caveman Mode (Always On)
 
 Caveman mode is **always active** in this project. Apply `full` level by default to every response.
@@ -60,6 +71,7 @@ Use these slash commands for structured robotics engineering tasks:
 - `/read-source-code` — trace source code behavior using repo evidence
 - `/robotics-code-review` — review code for behavioral bugs, timing, and integration risks
 - `/patch-preview-before-edit` — preview diffs before any file is modified
+- `/manual-build-handoff` — hand build/run commands to the user instead of executing them
 - `/ros-package-analysis` — analyze ROS package structure and interfaces
 - `/ros-topic-debugging` — debug topic issues (publishers, subscribers, QoS, rates)
 - `/tf-frame-debugging` — debug TF frame naming, transforms, and timing

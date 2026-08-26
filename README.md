@@ -21,8 +21,11 @@ agent_skills_claude_code/
 ├── CLAUDE.template.md          # Copied as CLAUDE.md — caveman always on
 ├── install.sh
 ├── README.md
+├── hooks/
+│   ├── block-build.sh          # PreToolUse hook — blocks build/run commands
+│   └── settings.hook.json      # hook registration merged into .claude/settings.json
 ├── skills/
-│   ├── [14 robotics skills]/SKILL.md
+│   ├── [15 robotics skills]/SKILL.md
 │   └── [7 caveman skills]/SKILL.md
 └── templates/
     ├── PROJECT_CONTEXT.template.md
@@ -42,6 +45,26 @@ The installer will:
 - Copy `skills/` into `.agents/skills/`
 - Copy `CLAUDE.template.md` as `CLAUDE.md` (caveman always on, full mode)
 - Copy `templates/PROJECT_CONTEXT.template.md` as `PROJECT_CONTEXT.md`
+- Install the build-handoff hook into `.claude/hooks/` and register it in `.claude/settings.json`
+
+## Build Handoff (Hook-Enforced)
+
+Claude never runs `colcon build`, `make`, `pip install`, `ros2 launch`, `docker build`, training scripts, or firmware flashing on its own — foreground or backgrounded. It prints the exact command for you to run in your own terminal, then stops and waits for you to report the result.
+
+Enforced at the harness level by a `PreToolUse` hook, not just by instructions:
+
+```
+.claude/hooks/block-build.sh   # exit 2 = tool call cancelled
+.claude/settings.json          # registers the hook for Bash
+```
+
+Restart Claude Code after install to load the hook. It parses `tool_input.command` with `python3` (falling back to `jq`), so it matches real commands only — `cat /tmp/build.log` stays allowed.
+
+An existing `.claude/settings.json` is merged, not overwritten; a `.bak` is written first, and re-running the installer is idempotent.
+
+**Override:** when you explicitly ask Claude to run a build command, it appends `# user-approved` to bypass the hook — visible in the command so you always see it happen.
+
+See the `manual-build-handoff` skill for the handoff format and examples.
 
 ## Caveman Mode (Always On)
 
@@ -58,15 +81,16 @@ normal mode       # off
 
 Auto-reverts to normal for: security warnings, irreversible actions, complex multi-step sequences.
 
-## Skill List (21 skills)
+## Skill List (22 skills)
 
-### Robotics & CV (14 skills)
+### Robotics & CV (15 skills)
 
 | Skill | Trigger phrases |
 |---|---|
 | `project-onboarding` | "onboard new repo", "explore project", "PROJECT_CONTEXT.md missing" |
 | `read-source-code` | "explain this code", "trace logic of node X", "find bug" |
 | `patch-preview-before-edit` | "preview changes", "show diff before editing", sensitive files |
+| `manual-build-handoff` | "don't run it yourself", "give me the command", any build/launch/install command |
 | `ros-package-analysis` | "analyze package", "check dependencies" |
 | `ros-topic-debugging` | "topic has no data", "QoS incompatible", "low rate" |
 | `tf-frame-debugging` | "missing transform", "extrapolation error", "TF broken" |

@@ -37,6 +37,33 @@ confirm_overwrite() {
   esac
 }
 
+merge_settings() {
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$1" "$2" <<'PY'
+import json, sys
+
+settings_path, template_path = sys.argv[1], sys.argv[2]
+with open(settings_path) as f:
+    settings = json.load(f)
+with open(template_path) as f:
+    template = json.load(f)
+
+entries = settings.setdefault("hooks", {}).setdefault("PreToolUse", [])
+entries.extend(template["hooks"]["PreToolUse"])
+
+with open(settings_path, "w") as f:
+    json.dump(settings, f, indent=2)
+    f.write("\n")
+PY
+  elif command -v jq >/dev/null 2>&1; then
+    jq --slurpfile add "$2" \
+      '.hooks.PreToolUse = ((.hooks.PreToolUse // []) + $add[0].hooks.PreToolUse)' \
+      "$1" > "$1.tmp" && mv "$1.tmp" "$1"
+  else
+    return 1
+  fi
+}
+
 copy_file_no_overwrite() {
   src="$1"
   dst="$2"
@@ -74,6 +101,34 @@ done
 copy_file_no_overwrite "$PACK_DIR/CLAUDE.template.md" "$TARGET_DIR/CLAUDE.md" "CLAUDE.md"
 copy_file_no_overwrite "$PACK_DIR/templates/PROJECT_CONTEXT.template.md" "$TARGET_DIR/PROJECT_CONTEXT.md" "PROJECT_CONTEXT.md"
 
+# manual-build-handoff enforcement hook
+
+CLAUDE_DIR="$TARGET_DIR/.claude"
+HOOK_DST="$CLAUDE_DIR/hooks"
+SETTINGS="$CLAUDE_DIR/settings.json"
+HOOK_TEMPLATE="$PACK_DIR/hooks/settings.hook.json"
+
+mkdir -p "$HOOK_DST"
+
+cp "$PACK_DIR/hooks/block-build.sh" "$HOOK_DST/block-build.sh"
+chmod +x "$HOOK_DST/block-build.sh"
+append_installed "installed hook script: $HOOK_DST/block-build.sh"
+
+if [ ! -f "$SETTINGS" ]; then
+  cp "$HOOK_TEMPLATE" "$SETTINGS"
+  append_installed "installed hook config: $SETTINGS"
+elif grep -q 'block-build.sh' "$SETTINGS"; then
+  append_skipped "hook already configured: $SETTINGS"
+else
+  cp "$SETTINGS" "$SETTINGS.bak"
+  if merge_settings "$SETTINGS" "$HOOK_TEMPLATE"; then
+    append_installed "merged hook into $SETTINGS (backup: $SETTINGS.bak)"
+  else
+    mv "$SETTINGS.bak" "$SETTINGS"
+    append_skipped "could not merge hook into $SETTINGS — add the PreToolUse entry manually from $HOOK_TEMPLATE"
+  fi
+fi
+
 printf 'Robotics Claude Code skill pack install complete.\n'
 printf '\nInstalled:%s\n' "${installed:- none}"
 printf '\nSkipped:%s\n' "${skipped:- none}"
@@ -81,3 +136,4 @@ printf '\nRecommended next steps:\n'
 printf '%s\n' '- Review CLAUDE.md and customize for this project.'
 printf '%s\n' '- Ask Claude to use project-onboarding skill to inspect repo and populate PROJECT_CONTEXT.md.'
 printf '%s\n' '- Skills auto-activate based on context. You can also reference by name: "use the ros-topic-debugging skill".'
+printf '%s\n' '- Build/install/launch commands are now blocked by .claude/hooks/block-build.sh — Claude hands them to you to run instead. Restart Claude Code to load the hook.'
