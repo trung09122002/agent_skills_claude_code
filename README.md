@@ -7,7 +7,7 @@ Reusable Claude AI skills for robotics, ROS, computer vision, and edge AI reposi
 | | Codex | Claude Code (this pack) |
 |---|---|---|
 | Global instructions | `AGENTS.md` | `CLAUDE.md` |
-| Install target | `.agents/skills/` | `.agents/skills/` |
+| Install target | `.agents/skills/` | `.claude/skills/` |
 | Description format | Basic | Trigger conditions (PDF guideline) |
 | Examples section | No | Yes |
 | Troubleshooting section | No | Yes |
@@ -43,7 +43,7 @@ cd /path/to/target-repo
 ```
 
 The installer will:
-- Copy `skills/` into `.agents/skills/`
+- Copy `skills/` into `.claude/skills/` (native Claude Code skill directory — auto-discovered, invocable as `/<skill-name>`)
 - Copy `CLAUDE.template.md` as `CLAUDE.md` (caveman always on, full mode)
 - Copy `templates/PROJECT_CONTEXT.template.md` as `PROJECT_CONTEXT.md`
 - Install the build-handoff hook into `.claude/hooks/` and register it in `.claude/settings.json`

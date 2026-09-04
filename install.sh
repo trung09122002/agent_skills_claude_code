@@ -4,7 +4,9 @@ set -eu
 PACK_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 TARGET_DIR=$(pwd)
 SKILL_SRC="$PACK_DIR/skills"
-SKILL_DST="$TARGET_DIR/.agents/skills"
+CLAUDE_DIR="$TARGET_DIR/.claude"
+SKILL_DST="$CLAUDE_DIR/skills"
+LEGACY_SKILL_DST="$TARGET_DIR/.agents/skills"
 
 if [ "$TARGET_DIR" = "$PACK_DIR" ]; then
   printf '%s\n' "Error: run this installer from the target repository root, not from inside the skill pack."
@@ -98,12 +100,15 @@ for skill_dir in "$SKILL_SRC"/*; do
   fi
 done
 
+if [ -d "$LEGACY_SKILL_DST" ]; then
+  append_skipped "legacy install found at $LEGACY_SKILL_DST — remove it so skills are not loaded twice: rm -rf $LEGACY_SKILL_DST"
+fi
+
 copy_file_no_overwrite "$PACK_DIR/CLAUDE.template.md" "$TARGET_DIR/CLAUDE.md" "CLAUDE.md"
 copy_file_no_overwrite "$PACK_DIR/templates/PROJECT_CONTEXT.template.md" "$TARGET_DIR/PROJECT_CONTEXT.md" "PROJECT_CONTEXT.md"
 
 # manual-build-handoff enforcement hook
 
-CLAUDE_DIR="$TARGET_DIR/.claude"
 HOOK_DST="$CLAUDE_DIR/hooks"
 SETTINGS="$CLAUDE_DIR/settings.json"
 HOOK_TEMPLATE="$PACK_DIR/hooks/settings.hook.json"
@@ -135,5 +140,5 @@ printf '\nSkipped:%s\n' "${skipped:- none}"
 printf '\nRecommended next steps:\n'
 printf '%s\n' '- Review CLAUDE.md and customize for this project.'
 printf '%s\n' '- Ask Claude to use project-onboarding skill to inspect repo and populate PROJECT_CONTEXT.md.'
-printf '%s\n' '- Skills auto-activate based on context. You can also reference by name: "use the ros-topic-debugging skill".'
+printf '%s\n' '- Skills live in .claude/skills/ and auto-activate based on context. You can also reference by name: "use the ros-topic-debugging skill", or invoke one with /<skill-name>.'
 printf '%s\n' '- Build/install/launch commands are now blocked by .claude/hooks/block-build.sh — Claude hands them to you to run instead. Restart Claude Code to load the hook.'
