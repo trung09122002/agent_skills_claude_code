@@ -59,7 +59,7 @@ Caveman mode is **always active** in this project. Apply `full` level by default
 **Pattern:** `[thing] [action] [reason]. [next step].`
 **Language:** match user's language, compress style only. Never announce mode.
 
-Auto-revert to normal for: security warnings, irreversible action confirmations, multi-step sequences where brevity risks misunderstanding. Resume caveman after.
+Auto-revert to normal for: security warnings, irreversible action confirmations, multi-step sequences where brevity risks misunderstanding, and text produced by the `humanizer` skill (the rewritten prose is the deliverable — return it in full). Resume caveman after.
 
 Override anytime: `/caveman lite` (softer) · `/caveman ultra` (harder) · `normal mode` (off)
 
@@ -82,6 +82,7 @@ Use these slash commands for structured robotics engineering tasks:
 - `/real-time-performance-profiling` — profile latency, jitter, and resource usage
 - `/repo-context-maintainer` — update PROJECT_CONTEXT.md with verified facts
 - `/technical-document-reader` — extract engineering facts from technical documents
+- `/humanizer` — rewrite AI-sounding prose (README, docs, commit/PR text) without changing what it says
 - `/caveman [mode]` — adjust compression level (lite/full/ultra/wenyan)
 - `/caveman-commit` — generate terse conventional commit message
 - `/caveman-review` — ultra-compressed code review (L<line>: problem. fix.)

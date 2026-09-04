@@ -26,7 +26,8 @@ agent_skills_claude_code/
 │   └── settings.hook.json      # hook registration merged into .claude/settings.json
 ├── skills/
 │   ├── [15 robotics skills]/SKILL.md
-│   └── [7 caveman skills]/SKILL.md
+│   ├── [7 caveman skills]/SKILL.md
+│   └── humanizer/SKILL.md      # vendored from blader/humanizer (MIT)
 └── templates/
     ├── PROJECT_CONTEXT.template.md
     ├── ROS_TOPIC_MAP.template.md
@@ -81,7 +82,7 @@ normal mode       # off
 
 Auto-reverts to normal for: security warnings, irreversible actions, complex multi-step sequences.
 
-## Skill List (22 skills)
+## Skill List (23 skills)
 
 ### Robotics & CV (15 skills)
 
@@ -114,6 +115,21 @@ Auto-reverts to normal for: security warnings, irreversible actions, complex mul
 | `caveman-compress` | `/caveman-compress <file>` | Compress markdown memory files ~46% |
 | `cavecrew` | "use cavecrew" | 3-subagent delegation with ~60% compressed output |
 | `caveman-help` | `/caveman-help` | Quick reference card for all modes and commands |
+
+### Writing (1 skill)
+
+| Skill | Trigger | Description |
+|---|---|---|
+| `humanizer` | `/humanizer`, "viết lại cho tự nhiên", "bỏ giọng AI", "humanize this" | Rewrite AI-sounding prose (README, docs, commit/PR text) without changing what it says |
+
+Vendored from [blader/humanizer](https://github.com/blader/humanizer) v2.11.2 (MIT), body verbatim; the description adds Vietnamese trigger phrases. Its 35 patterns come from Wikipedia's ["Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing).
+
+Caveman mode does not compress humanizer output — the rewritten text is the deliverable and is returned as full prose. To pull upstream updates:
+
+```sh
+git clone --depth 1 https://github.com/blader/humanizer.git /tmp/humanizer
+cp /tmp/humanizer/SKILL.md skills/humanizer/SKILL.md   # then re-apply the description block
+```
 
 ## Context Files
 
